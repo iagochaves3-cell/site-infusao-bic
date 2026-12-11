@@ -1,0 +1,1364 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0f1419">
+<meta name="description" content="Infusão contínua em bomba: dose, concentração, mL/h, equalizador K e regras de diluição padronizadas, com checagem reversa.">
+<title>Infusão Contínua — Drogas em BIC</title>
+<style>
+:root{
+--bg:#0f1419; --sf:#171e26; --sf2:#1d2630; --line:#2a3846;
+--tx:#e6edf3; --dim:#93a4b5; --acc:#4ea1ff; --ok:#3ecf8e;
+--warn:#f0a04b; --err:#f2555a; --rad:10px; --max:1240px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--tx);
+font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+-webkit-font-smoothing:antialiased}
+a{color:var(--acc);text-decoration:none}
+a:hover{text-decoration:underline}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px;border-radius:4px}
+.skip{position:absolute;left:-999px;top:0;background:var(--acc);color:#04121f;
+padding:10px 16px;z-index:100;font-weight:700}
+.skip:focus{left:8px;top:8px}
+
+.top{position:sticky;top:0;z-index:50;background:rgba(15,20,25,.95);
+backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top-in{max-width:var(--max);margin:0 auto;padding:11px 20px;
+display:flex;align-items:center;gap:14px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;
+color:var(--tx);font-size:15px}
+.brand .mk{width:28px;height:28px;border-radius:8px;background:var(--acc);
+color:#04121f;display:grid;place-items:center;font-weight:800;font-size:13px}
+.brand b{color:var(--acc)}
+.note{margin-left:auto;font-size:10.5px;color:var(--dim);
+text-transform:uppercase;letter-spacing:.7px;white-space:nowrap}
+
+.wrap{max-width:var(--max);margin:0 auto;padding:22px 20px 60px;
+display:grid;grid-template-columns:216px 1fr;gap:26px;align-items:start}
+@media(max-width:900px){.wrap{grid-template-columns:1fr;gap:16px}}
+
+.side{position:sticky;top:76px}
+@media(max-width:900px){.side{position:static}}
+.side .eb{font-size:10px;color:var(--dim);letter-spacing:1px;
+text-transform:uppercase;margin:0 0 8px;font-weight:700}
+.side nav{display:flex;flex-direction:column;gap:2px}
+.side nav a{padding:7px 10px;border-radius:7px;color:var(--dim);font-size:13px;
+border-left:2px solid transparent}
+.side nav a:hover{background:var(--sf);color:var(--tx);text-decoration:none}
+.side nav a.on{background:var(--sf);color:var(--tx);border-left-color:var(--acc);font-weight:600}
+.side .ft{margin-top:16px;padding-top:12px;border-top:1px solid var(--line);
+font-size:11px;color:var(--dim);line-height:1.5}
+
+.card{background:var(--sf);border:1px solid var(--line);border-radius:var(--rad);
+padding:18px;margin-bottom:16px}
+.card h2{margin:0 0 4px;font-size:16.5px;letter-spacing:-.2px}
+.card h3{margin:16px 0 8px;font-size:12px;color:var(--acc);
+text-transform:uppercase;letter-spacing:.7px;font-weight:700}
+.card p{margin:0 0 10px;color:var(--dim);font-size:13px}
+.card p:last-child{margin-bottom:0}
+
+.hero{background:linear-gradient(150deg,#1a2430,#131a22);border:1px solid var(--line);
+border-radius:var(--rad);padding:22px;margin-bottom:16px}
+.hero h1{margin:0 0 5px;font-size:22px;letter-spacing:-.5px}
+.hero .sub{color:var(--dim);font-size:13px;margin:0 0 12px}
+.chips{display:flex;gap:7px;flex-wrap:wrap}
+.chip{font-size:11px;padding:3px 9px;border-radius:99px;background:var(--sf2);
+border:1px solid var(--line);color:var(--dim)}
+.chip b{color:var(--tx)}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:600px){.g2{grid-template-columns:1fr}}
+label{display:block;font-size:11.5px;color:var(--dim);margin-bottom:4px;font-weight:600}
+input,select{width:100%;background:var(--sf2);border:1px solid var(--line);
+color:var(--tx);padding:8px 10px;border-radius:8px;font-size:14px;font-family:inherit}
+input:focus,select:focus{border-color:var(--acc);outline:none;
+box-shadow:0 0 0 3px rgba(78,161,255,.15)}
+input[aria-invalid="true"]{border-color:var(--err)}
+input[disabled],select[disabled]{opacity:.45;cursor:not-allowed}
+.help{font-size:11px;color:var(--dim);margin-top:3px}
+.err{font-size:11.5px;color:var(--err);margin-top:3px;display:none}
+.err.show{display:block}
+
+.out{background:var(--sf2);border:1px solid var(--line);border-radius:8px;
+padding:14px;margin-top:12px;font-variant-numeric:tabular-nums}
+.row{display:flex;justify-content:space-between;gap:12px;padding:5px 0;
+font-size:13px;border-bottom:1px dashed var(--line)}
+.row:last-child{border-bottom:0}
+.row .k{color:var(--dim)}
+.row .v{font-weight:700;color:var(--ok);text-align:right;word-break:break-word}
+.big .v{font-size:19px;color:var(--acc)}
+
+table{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:8px}
+th{text-align:left;padding:7px;border-bottom:1px solid var(--line);color:var(--dim);
+font-size:10.5px;text-transform:uppercase;letter-spacing:.5px}
+td{padding:7px;border-bottom:1px solid #1e2833;vertical-align:top}
+tr:hover td{background:#141b23}
+td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+
+.alert{border-left:3px solid var(--warn);background:rgba(240,160,75,.07);
+padding:11px 13px;border-radius:6px;font-size:12.5px;margin:12px 0}
+.alert.d{border-left-color:var(--err);background:rgba(242,85,90,.07)}
+.alert.o{border-left-color:var(--ok);background:rgba(62,207,142,.07)}
+.alert strong{color:var(--warn)}
+.alert.d strong{color:var(--err)}
+.alert.o strong{color:var(--ok)}
+
+.btn{background:var(--acc);color:#04121f;border:0;padding:9px 16px;border-radius:8px;
+font-size:13.5px;font-weight:700;cursor:pointer;font-family:inherit}
+.btn:hover{filter:brightness(1.1)}
+.btn.gh{background:transparent;color:var(--dim);border:1px solid var(--line)}
+.btn.gh:hover{color:var(--tx);border-color:var(--acc)}
+.btn-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+
+.regra{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-top:8px}
+.regra button{background:var(--sf2);border:1px solid var(--line);color:var(--dim);
+padding:9px 8px;border-radius:8px;cursor:pointer;font-family:inherit;text-align:left}
+.regra button:hover{border-color:var(--acc);color:var(--tx)}
+.regra button[aria-pressed="true"]{background:rgba(78,161,255,.14);
+border-color:var(--acc);color:var(--tx)}
+.regra button .r{font-size:15px;font-weight:800;display:block;color:var(--tx)}
+.regra button .d{font-size:10.5px;line-height:1.35;display:block;margin-top:2px}
+
+.test{font-size:12px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+line-height:1.75}
+.test .ps{color:var(--ok)}
+.test .fl{color:var(--err)}
+
+.foot-main{max-width:var(--max);margin:0 auto;padding:20px;border-top:1px solid var(--line);
+color:var(--dim);font-size:11.5px;display:flex;justify-content:space-between;
+gap:14px;flex-wrap:wrap}
+
+@media print{
+body{background:#fff;color:#000}
+.top,.side,.btn-row,.skip,.regra{display:none!important}
+.wrap{display:block;padding:0;max-width:none}
+.card,.hero,.out{border:1px solid #bbb;background:#fff;break-inside:avoid}
+.hero h1,.card h2{color:#000}
+a{color:#000;text-decoration:underline}
+.row .v{color:#000}
+.row .k{color:#444}
+}
+</style>
+</head>
+<body>
+<style id="pp-barra-voltar">
+#pp-barra{position:fixed;top:0;left:0;right:0;z-index:2147483000;height:56px;
+display:flex;align-items:center;gap:14px;padding:0 16px;
+background:#080808;border-bottom:1px solid #2a2a2a;
+font-family:"Helvetica Neue",Helvetica,Arial,system-ui,sans-serif;
+-webkit-font-smoothing:antialiased;box-shadow:0 2px 18px rgba(0,0,0,.55)}
+#pp-barra .pp-logo{display:flex;align-items:center;gap:8px;color:#f4f4f2;text-decoration:none;
+font-size:13px;font-weight:800;letter-spacing:-.01em;white-space:nowrap}
+#pp-barra .pp-logo i{width:20px;height:20px;border:1.5px solid #f4f4f2;border-radius:50%;
+display:grid;place-items:center;font-style:normal;font-size:8px;font-weight:700}
+#pp-barra .pp-nome{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:10px;
+letter-spacing:.18em;text-transform:uppercase;color:#8a8a86;white-space:nowrap;
+overflow:hidden;text-overflow:ellipsis;max-width:34vw}
+#pp-voltar{margin-left:auto;display:inline-flex;align-items:center;gap:9px;
+background:#f4f4f2;color:#080808;border:0;cursor:pointer;
+font-family:inherit;font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;
+padding:0 22px;height:38px;white-space:nowrap;
+transition:background .15s,color .15s,transform .12s}
+#pp-voltar:hover{background:#080808;color:#f4f4f2;outline:1px solid #f4f4f2;
+outline-offset:-1px;transform:translateX(-2px)}
+#pp-voltar span{font-size:15px;line-height:1;letter-spacing:0}
+html{padding-top:56px!important;box-sizing:border-box}
+@media(max-width:600px){
+ #pp-barra{height:52px;padding:0 10px;gap:8px}
+ #pp-voltar{height:34px;padding:0 14px;font-size:11px}
+ #pp-barra .pp-nome{max-width:26vw;font-size:9px}
+ html{padding-top:52px!important}
+}
+@media print{#pp-barra{display:none!important}html{padding-top:0!important}}
+</style>
+<div id="pp-barra" role="navigation" aria-label="Voltar ao painel">
+  <a class="pp-logo" href="https://iagochaves3-cell.github.io/site-painel-pediatrico/"><i>PP</i>acervo pediátrico</a>
+  <span class="pp-nome">Infusão BIC</span>
+  <button id="pp-voltar" type="button" title="Voltar ao Painel Pediátrico">
+    <span aria-hidden="true">←</span> Voltar
+  </button>
+</div>
+<script>
+(function(){
+"use strict";
+var PAINEL="https://iagochaves3-cell.github.io/site-painel-pediatrico/";
+function volta(){
+  try{
+    if(window.parent&&window.parent!==window&&window.parent.PAINEL_VOLTAR){
+      window.parent.PAINEL_VOLTAR(); return;
+    }
+  }catch(e){}
+  if(document.referrer&&document.referrer.indexOf("site-painel-pediatrico")>=0){
+    history.back(); return;
+  }
+  window.location.href=PAINEL;
+}
+document.getElementById("pp-voltar").addEventListener("click",volta);
+document.addEventListener("keydown",function(e){
+  if(e.key==="Escape"&&!e.defaultPrevented) volta();
+});
+})();
+</script>
+
+<a class="skip" href="#main">Ir para o conteúdo</a>
+
+<header class="top">
+  <div class="top-in">
+    <a href="#" class="brand">
+      <span class="mk" aria-hidden="true">BIC</span>
+      <span>Infusão Contínua — <b>Drogas em BIC</b></span>
+    </a>
+    <span class="note">Dose ↔ concentração ↔ mL/h</span>
+  </div>
+</header>
+
+<div class="wrap">
+  <aside class="side">
+    <p class="eb">Navegação</p>
+    <nav aria-label="Seções">
+      <a href="#calc">Calculadora</a>
+      <a href="#regras">Regras de diluição</a>
+      <a href="#k">Equalizador K</a>
+      <a href="#catalogo">Catálogo A–Z</a>
+      <a href="#seguranca">Segurança e fontes</a>
+      <a href="#teste">Autoteste</a>
+    </nav>
+    <div class="ft">
+      Motor de conversão dimensional.<br>
+      Não é banco de posologias validado.
+    </div>
+  </aside>
+
+  <main id="main" tabindex="-1">
+
+    <section class="hero">
+      <h1>Infusão Contínua — Drogas em BIC</h1>
+      <p class="sub">Dose ↔ concentração ↔ mL/h · equivalência numérica com
+        correção dimensional e checagem reversa</p>
+      <div class="chips">
+        <span class="chip"><b>12</b> unidades</span>
+        <span class="chip"><b>5</b> regras R</span>
+        <span class="chip">Equalizador <b>K</b></span>
+        <span class="chip">Autoteste <b>24</b></span>
+      </div>
+    </section>
+
+    <div class="alert d">
+      <strong>Não é banco de posologias validado.</strong>
+      O site realiza conversões dimensionais, checagem reversa e sinalização de
+      divergências. Não preenche dose automaticamente: dose, faixa e diluição
+      vêm da sua fonte. Uso clínico exige conferência independente de indicação,
+      faixa, bula, protocolo local, diluente, estabilidade e capacidade da bomba.
+    </div>
+
+    <!-- ══════════ CALCULADORA ══════════ -->
+    <section class="card" id="calc">
+      <h2>Calculadora</h2>
+      <p>Preencha o paciente, a dose e o preparo. O resultado sai em mL/h com
+         checagem reversa.</p>
+
+      <h3>Paciente e dose</h3>
+      <div class="grid">
+        <div>
+          <label for="pop">População</label>
+          <select id="pop">
+            <option value="ped">Pediátrico</option>
+            <option value="neo">Neonatal</option>
+            <option value="adulto">Adulto</option>
+          </select>
+        </div>
+        <div>
+          <label for="peso">Peso (kg)</label>
+          <input id="peso" type="text" inputmode="decimal" placeholder="ex.: 12,5"
+                 autocomplete="off" aria-describedby="peso-h peso-e">
+          <div class="help" id="peso-h">Aceita vírgula ou ponto.</div>
+          <div class="err" id="peso-e" role="alert"></div>
+        </div>
+        <div>
+          <label for="idade">Idade</label>
+          <input id="idade" type="text" placeholder="ex.: 4 anos" autocomplete="off">
+          <div class="help">Informativa, não entra no cálculo.</div>
+        </div>
+        <div>
+          <label for="indica">Indicação clínica</label>
+          <input id="indica" type="text" placeholder="ex.: choque séptico" autocomplete="off">
+        </div>
+      </div>
+
+      <h3>Unidade e dose</h3>
+      <div class="g2">
+        <div>
+          <label for="unidade">Unidade farmacológica</label>
+          <select id="unidade">
+            <option value="mcg_kg_min">mcg/kg/min</option>
+            <option value="mcg_kg_h">mcg/kg/h</option>
+            <option value="mg_kg_min">mg/kg/min</option>
+            <option value="mg_kg_h">mg/kg/h</option>
+            <option value="mcg_min">mcg/min</option>
+            <option value="mcg_h">mcg/h</option>
+            <option value="mg_min">mg/min</option>
+            <option value="mg_h">mg/h</option>
+            <option value="u_kg_min">U/kg/min</option>
+            <option value="u_kg_h">U/kg/h</option>
+            <option value="u_min">U/min</option>
+            <option value="u_h">U/h</option>
+            <option value="mu_kg_min">mU/kg/min</option>
+          </select>
+        </div>
+        <div>
+          <label for="dose">Dose prescrita</label>
+          <input id="dose" type="text" inputmode="decimal" placeholder="ex.: 0,1"
+                 autocomplete="off" aria-describedby="dose-h dose-e">
+          <div class="help" id="dose-h">Valor na unidade acima.</div>
+          <div class="err" id="dose-e" role="alert"></div>
+        </div>
+      </div>
+
+      <h3>Faixa posológica <span style="color:var(--dim);font-weight:400;
+        text-transform:none;letter-spacing:0">— preencher de fonte validada</span></h3>
+      <div class="grid">
+        <div><label for="fmin">Mínima</label>
+          <input id="fmin" type="text" inputmode="decimal" placeholder="—" autocomplete="off"></div>
+        <div><label for="fusui">Usual inferior</label>
+          <input id="fusui" type="text" inputmode="decimal" placeholder="—" autocomplete="off"></div>
+        <div><label for="fusus">Usual superior</label>
+          <input id="fusus" type="text" inputmode="decimal" placeholder="—" autocomplete="off"></div>
+        <div><label for="fmax">Máxima</label>
+          <input id="fmax" type="text" inputmode="decimal" placeholder="—" autocomplete="off"></div>
+        <div><label for="fabs">Máximo absoluto</label>
+          <input id="fabs" type="text" inputmode="decimal" placeholder="—" autocomplete="off"></div>
+        <div><label for="ffonte">Fonte da faixa</label>
+          <input id="ffonte" type="text" placeholder="bula / protocolo" autocomplete="off"></div>
+      </div>
+
+      <h3>Preparo e diluição</h3>
+      <div class="grid">
+        <div><label for="teor">Teor total na ampola/frasco</label>
+          <input id="teor" type="text" inputmode="decimal" placeholder="ex.: 50" autocomplete="off"
+                 aria-describedby="teor-h">
+          <div class="help" id="teor-h">Massa total, não a concentração. Ex.: dopamina 5&nbsp;mg/mL em 10&nbsp;mL → 50&nbsp;mg.</div></div>
+        <div><label for="unapres">Unidade da apresentação</label>
+          <select id="unapres">
+            <option value="mg">mg</option><option value="mcg">mcg</option>
+            <option value="u">U</option><option value="ui">UI</option>
+            <option value="mu">mU</option>
+          </select></div>
+        <div><label for="volamp">Volume por ampola (mL)</label>
+          <input id="volamp" type="text" inputmode="decimal" placeholder="ex.: 1" autocomplete="off"></div>
+        <div><label for="qtd">Quantidade total no preparo</label>
+          <input id="qtd" type="text" inputmode="decimal" placeholder="ex.: 6" autocomplete="off"
+                 aria-describedby="qtd-h"></div>
+        <div><label for="unqtd">Unidade da quantidade</label>
+          <select id="unqtd">
+            <option value="mg">mg</option><option value="mcg">mcg</option>
+            <option value="u">U</option><option value="ui">UI</option>
+            <option value="mu">mU</option>
+          </select></div>
+        <div><label for="volf">Volume final (mL)</label>
+          <input id="volf" type="text" inputmode="decimal" placeholder="ex.: 100"
+                 autocomplete="off" aria-describedby="volf-h">
+          <div class="help" id="volf-h">Volume final da solução, não do diluente.</div></div>
+        <div><label for="diluente">Diluente</label>
+          <input id="diluente" type="text" placeholder="SG5% / SF0,9%" autocomplete="off"></div>
+        <div><label for="resol">Resolução da bomba (mL/h)</label>
+          <select id="resol">
+            <option value="0.01">0,01</option>
+            <option value="0.1" selected>0,1</option>
+            <option value="1">1</option>
+          </select></div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn" id="btn-calcular" type="button">Calcular</button>
+        <button class="btn gh" id="btn-limpar" type="button">Limpar</button>
+      </div>
+
+      <h3>Resultado</h3>
+      <div class="out" id="res" aria-live="polite">
+        <p class="help" style="margin:0">Informe peso, dose e preparo.</p>
+      </div>
+
+      <h3>Tabela de faixa e velocidade</h3>
+      <table>
+        <thead><tr><th>Parâmetro</th><th>Dose original</th><th>Velocidade</th></tr></thead>
+        <tbody id="dose-tab"></tbody>
+      </table>
+
+      <div class="btn-row">
+        <button class="btn gh" id="btn-copiar" type="button">Copiar resultado</button>
+        <button class="btn gh" id="btn-imprimir" type="button">Imprimir</button>
+      </div>
+      <div id="copiado" style="font-size:11.5px;color:var(--ok);margin-top:6px"></div>
+    </section>
+
+    <!-- ══════════ REGRAS ══════════ -->
+    <section class="card" id="regras">
+      <h2>Regras de diluição padronizadas</h2>
+      <p>Convenção <strong>R mg/kg em 100 mL</strong>. Nessa construção, a
+         velocidade em mL/h guarda relação fixa com a dose em mcg/kg/min,
+         independente do peso: <strong>mL/h = dose × 6 ÷ R</strong>.</p>
+
+      <div class="regra" role="group" aria-label="Regras de diluição">
+        <button type="button" data-r="0.3" aria-pressed="false">
+          <span class="r">R 0,3</span>
+          <span class="d">0,3 mg/kg em 100 mL<br>1 mL/h = 0,05 mcg/kg/min</span>
+        </button>
+        <button type="button" data-r="0.6" aria-pressed="false">
+          <span class="r">R 0,6</span>
+          <span class="d">0,6 mg/kg em 100 mL<br>1 mL/h = 0,10 mcg/kg/min</span>
+        </button>
+        <button type="button" data-r="1.5" aria-pressed="false">
+          <span class="r">R 1,5</span>
+          <span class="d">1,5 mg/kg em 100 mL<br>1 mL/h = 0,25 mcg/kg/min</span>
+        </button>
+        <button type="button" data-r="3" aria-pressed="false">
+          <span class="r">R 3</span>
+          <span class="d">3 mg/kg em 100 mL<br>1 mL/h = 0,50 mcg/kg/min</span>
+        </button>
+        <button type="button" data-r="6" aria-pressed="false">
+          <span class="r">R 6</span>
+          <span class="d">6 mg/kg em 100 mL<br>1 mL/h = 1,00 mcg/kg/min</span>
+        </button>
+      </div>
+
+      <div id="regra-out" class="out" style="margin-top:12px">
+        <p class="help" style="margin:0">Selecione uma regra para preencher o preparo.</p>
+      </div>
+
+      <div class="alert">
+        <strong>Confirme a convenção no seu protocolo.</strong>
+        Estas regras são uma construção matemática de diluição por quilo em
+        volume fixo. Servem para deixar a velocidade da bomba numericamente
+        próxima da dose. A escolha da regra, o diluente, a estabilidade e o
+        tempo de infusão são decisão da fonte assistencial — não deste motor.
+      </div>
+      <div class="alert d">
+        <strong>Regra 6 concentra 10 vezes mais que a regra 0,6.</strong>
+        Trocar de regra sem trocar o preparo na bancada muda a dose real em
+        dez vezes. Confira a etiqueta da solução antes de programar a bomba.
+      </div>
+    </section>
+
+    <!-- ══════════ K ══════════ -->
+    <section class="card" id="k">
+      <h2>Equalizador de dose e vazão</h2>
+      <p>Fator K = mL/h ÷ valor numérico da dose. Serve para achar a
+         concentração que faz a vazão desejada coincidir com a dose desejada.</p>
+
+      <div class="grid">
+        <div><label for="k-dose">Dose-alvo (na unidade da calculadora)</label>
+          <input id="k-dose" type="text" inputmode="decimal" placeholder="ex.: 0,1" autocomplete="off"></div>
+        <div><label for="k-vazao">Vazão-alvo (mL/h)</label>
+          <input id="k-vazao" type="text" inputmode="decimal" placeholder="ex.: 5" autocomplete="off"></div>
+        <div><label for="k-peso">Peso (kg) — reaproveita o da calculadora</label>
+          <input id="k-peso" type="text" inputmode="decimal" placeholder="—" autocomplete="off"></div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn" id="btn-k" type="button">Calcular K</button>
+        <button class="btn gh" id="btn-aplicar-k" type="button" disabled>Aplicar volume ao preparo</button>
+      </div>
+
+      <div class="out" id="k-out" aria-live="polite">
+        <p class="help" style="margin:0">Informe dose-alvo e vazão-alvo.</p>
+      </div>
+    </section>
+
+    <!-- ══════════ CATÁLOGO ══════════ -->
+    <section class="card" id="catalogo">
+      <h2>Catálogo A–Z</h2>
+      <p>Apresentações usuais para preencher o preparo. <strong>Dose não é
+         preenchida</strong> — vem da sua fonte. Confira a bula e o que existe
+         na unidade.</p>
+
+      <div class="g2" style="margin-bottom:10px">
+        <div><label for="busca">Buscar pelo genérico</label>
+          <input id="busca" type="text" placeholder="ex.: noradrenalina" autocomplete="off"></div>
+        <div><label for="classe">Classe</label>
+          <select id="classe">
+            <option value="">Todas</option>
+            <option>Vasopressor</option>
+            <option>Inotrópico</option>
+            <option>Vasodilatador</option>
+            <option>Antiarrítmico</option>
+            <option>Sedativo e analgésico</option>
+            <option>Antídoto</option>
+          </select></div>
+      </div>
+
+      <table>
+        <thead><tr><th>Genérico</th><th>Classe</th><th>Apresentação usual</th><th></th></tr></thead>
+        <tbody id="cat-body"></tbody>
+      </table>
+      <p class="help" style="margin-top:8px">Clique em <em>usar</em> para
+         preencher teor, unidade e volume da ampola. A quantidade total do
+         preparo continua a seu critério.</p>
+    </section>
+
+    <!-- ══════════ SEGURANÇA ══════════ -->
+    <section class="card" id="seguranca">
+      <h2>Segurança e fontes</h2>
+
+      <h3>Controle aritmético</h3>
+      <p>mcg↔mg (1.000) · min↔h (60) · dose ponderal↔não ponderal (peso) ·
+         U↔mU (1.000). Toda conversão é refeita ao contrário antes de exibir.</p>
+
+      <h3>Hierarquia de referência</h3>
+      <p>Bula oficial e ANVISA · diretrizes de sociedade · protocolo
+         institucional · literatura revisada por pares. Os limites devem ser
+         por população e por indicação.</p>
+
+      <h3>Campo vazio</h3>
+      <p>Campo vazio significa <strong>não estabelecido na fonte consultada</strong>,
+         não dose zero. O motor não infere para insuficiência renal ou hepática,
+         acesso venoso, estabilidade ou população neonatal.</p>
+
+      <h3>O que este motor faz</h3>
+      <ul style="margin:0 0 0 18px;color:var(--dim);font-size:13px;line-height:1.75">
+        <li>Converte dose prescrita em velocidade de bomba</li>
+        <li>Converte velocidade em dose (checagem reversa)</li>
+        <li>Calcula concentração final e volume a aspirar</li>
+        <li>Sinaliza dose fora da faixa informada</li>
+        <li>Arredonda à resolução da bomba e mostra o desvio</li>
+      </ul>
+
+      <h3>O que este motor não faz</h3>
+      <ul style="margin:0 0 0 18px;color:var(--dim);font-size:13px;line-height:1.75">
+        <li>Não escolhe droga, dose ou regra</li>
+        <li>Não valida estabilidade, compatibilidade ou via</li>
+        <li>Não substitui dupla checagem na beira do leito</li>
+      </ul>
+    </section>
+
+    <!-- ══════════ TESTE ══════════ -->
+    <section class="card" id="teste">
+      <h2>Autoteste</h2>
+      <p>Verifica o motor no próprio navegador. Nenhum dado sai desta página.</p>
+      <div class="btn-row">
+        <button class="btn" id="btn-testar" type="button">Executar autoteste</button>
+      </div>
+      <div id="autoteste" aria-live="polite" style="margin-top:12px"></div>
+    </section>
+
+  </main>
+</div>
+
+<footer class="foot-main">
+  <span>Infusão Contínua — Drogas em BIC · Dr. Iago Vildete Almeida Chaves — CRM-MG 87901</span>
+  <span>Uso profissional. Não substitui julgamento clínico.</span>
+</footer>
+
+<script>
+'use strict';
+(function(){
+
+var $ = function(s){ return document.querySelector(s); };
+var $$ = function(s){ return Array.prototype.slice.call(document.querySelectorAll(s)); };
+
+/* ───────── utilidades numéricas ───────── */
+function num(v){
+  if (v === '' || v === null || v === undefined) return NaN;
+  var n = parseFloat(String(v).replace(',', '.'));
+  return isFinite(n) ? n : NaN;
+}
+function arred(n, casas){
+  if (!isFinite(n)) return n;
+  var f = Math.pow(10, casas || 0);
+  return Math.round((n * f) + (n >= 0 ? 1e-9 : -1e-9)) / f;
+}
+function fmt(n, casas){
+  if (!isFinite(n)) return '—';
+  return n.toLocaleString('pt-BR', {
+    minimumFractionDigits: (casas === undefined ? 2 : casas),
+    maximumFractionDigits: (casas === undefined ? 2 : casas)
+  });
+}
+
+/* ───────── fatores para unidade canônica ─────────
+   massa -> mcg : mg=1000, mcg=1
+   enzima -> U  : U=1, UI=1, mU=0.001                        */
+var FAMILIA = { mg:'massa', mcg:'massa', u:'enzima', ui:'enzima', mu:'enzima' };
+var PARA_MCG = { mg:1000, mcg:1 };
+var PARA_U  = { u:1, ui:1, mu:0.001 };
+
+function paraCanonica(valor, unidade){
+  var fam = FAMILIA[unidade];
+  if (fam === 'massa') return { v: valor * PARA_MCG[unidade], fam:'massa' };
+  return { v: valor * PARA_U[unidade], fam:'enzima' };
+}
+function deCanonica(valor, unidade){
+  var fam = FAMILIA[unidade];
+  if (fam === 'massa') return valor / PARA_MCG[unidade];
+  return valor / PARA_U[unidade];
+}
+
+/* ───────── regra de dose: converte para quantidade/hora na unidade dada ─────────
+   Retorna { qtdHora, fam, base } onde base é a unidade canônica.
+   fam:'massa' -> canônica mcg ; fam:'enzima' -> canônica U                */
+var REGRAS = {
+  mcg_kg_min: { fator: 60,       porKg: true,  fam:'massa' },
+  mcg_kg_h:   { fator: 1,        porKg: true,  fam:'massa' },
+  mg_kg_min:  { fator: 60000,    porKg: true,  fam:'massa' },
+  mg_kg_h:    { fator: 1000,     porKg: true,  fam:'massa' },
+  mcg_min:    { fator: 60,       porKg: false, fam:'massa' },
+  mcg_h:      { fator: 1,        porKg: false, fam:'massa' },
+  mg_min:     { fator: 60000,    porKg: false, fam:'massa' },
+  mg_h:       { fator: 1000,     porKg: false, fam:'massa' },
+  u_kg_min:   { fator: 60,       porKg: true,  fam:'enzima' },
+  u_kg_h:     { fator: 1,        porKg: true,  fam:'enzima' },
+  u_min:      { fator: 60,       porKg: false, fam:'enzima' },
+  u_h:        { fator: 1,        porKg: false, fam:'enzima' },
+  mu_kg_min:  { fator: 0.06,     porKg: true,  fam:'enzima' }
+};
+
+function taxaHora(unidade, dose, peso){
+  var r = REGRAS[unidade];
+  if (!r) return NaN;
+  var v = dose;
+  if (r.porKg) {
+    if (!isFinite(peso)) return NaN;
+    v = v * peso;
+  }
+  return v * r.fator;   /* já em unidade canônica por hora */
+}
+
+/* ───────── cálculo principal ───────── */
+function calcular(p){
+  var res = { ok:false, erros:[], passos:[] };
+
+  if (!isFinite(p.peso) || p.peso <= 0 || p.peso > 300) {
+    res.erros.push('Peso ausente ou fora de 0–300 kg.');
+    return res;
+  }
+  if (!isFinite(p.dose) || p.dose <= 0) {
+    res.erros.push('Dose ausente ou não positiva.');
+    return res;
+  }
+  if (!isFinite(p.volf) || p.volf <= 0) {
+    res.erros.push('Volume final ausente ou não positivo.');
+    return res;
+  }
+  if (!isFinite(p.qtd) || p.qtd <= 0) {
+    res.erros.push('Quantidade total do preparo ausente ou não positiva.');
+    return res;
+  }
+
+  var famDose = REGRAS[p.unidade].fam;
+  var famPrep = FAMILIA[p.unqtd];
+  if (famDose !== famPrep) {
+    res.erros.push('Unidade da dose (' + famDose + ') e do preparo (' +
+      famPrep + ') são de famílias diferentes.');
+    return res;
+  }
+
+  /* concentração final na unidade do preparo */
+  var conc = p.qtd / p.volf;
+  var concCanon = paraCanonica(conc, p.unqtd).v;   /* por mL, canônica */
+
+  /* taxa por hora em canônica */
+  var taxa = taxaHora(p.unidade, p.dose, p.peso);
+  if (!isFinite(taxa)) {
+    res.erros.push('Conversão da dose falhou.');
+    return res;
+  }
+
+  /* mL/h = taxa canônica / concentração canônica */
+  var mlh = taxa / concCanon;
+  if (!isFinite(mlh) || mlh <= 0) {
+    res.erros.push('Velocidade resultante inválida.');
+    return res;
+  }
+
+  /* arredondamento pela resolução da bomba */
+  var res0 = p.resol || 0.1;
+  var casas = res0 === 1 ? 0 : (res0 === 0.1 ? 1 : 2);
+  var mlhAj = arred(Math.round(mlh / res0) * res0, casas);
+  var desvio = mlhAj - mlh;
+  var desvioPct = mlh > 0 ? (desvio / mlh) * 100 : 0;
+
+  /* dose efetiva após arredondamento (checagem reversa) */
+  var taxaAj = mlhAj * concCanon;
+  var doseEfetiva = taxaAj / (REGRAS[p.unidade].fator *
+    (REGRAS[p.unidade].porKg ? p.peso : 1));
+
+  /* volume a aspirar — teor é massa total na ampola */
+  var volAsp = null;
+  if (isFinite(p.teor) && p.teor > 0 && isFinite(p.volamp) && p.volamp > 0) {
+    if (FAMILIA[p.unapres] !== famPrep) {
+      res.erros.push('Unidade da apresentação difere da unidade do preparo.');
+      return res;
+    }
+    var concApres = p.teor / p.volamp;   /* unidade por mL */
+    volAsp = p.qtd / concApres;
+  }
+  var volDil = (volAsp !== null && isFinite(volAsp)) ? p.volf - volAsp : null;
+
+  /* checagem reversa: volume aspirado devolve a quantidade? */
+  var reverso = null;
+  if (volAsp !== null && isFinite(p.teor)) {
+    reverso = (volAsp * p.teor) / p.volamp;
+  }
+
+  /* faixa em mL/h */
+  function emMlh(v){
+    if (!isFinite(v)) return null;
+    var t = taxaHora(p.unidade, v, p.peso);
+    return t / concCanon;
+  }
+  var faixa = {
+    min: emMlh(p.fmin), inf: emMlh(p.fusui),
+    sup: emMlh(p.fusus), max: emMlh(p.fmax), abs: emMlh(p.fabs)
+  };
+
+  /* sinalização de faixa */
+  var fora = null;
+  if (isFinite(p.fmax) && p.dose > p.fmax) fora = 'acima da dose máxima informada';
+  else if (isFinite(p.fabs) && p.dose > p.fabs) fora = 'acima do máximo absoluto';
+  else if (isFinite(p.fmin) && p.dose < p.fmin) fora = 'abaixo da dose mínima informada';
+  else if (isFinite(p.fusui) && isFinite(p.fusus) &&
+           (p.dose < p.fusui || p.dose > p.fusus)) fora = 'fora da faixa usual';
+
+  res.ok = true;
+  res.mlh = mlh;
+  res.mlhAj = mlhAj;
+  res.desvio = desvio;
+  res.desvioPct = desvioPct;
+  res.conc = conc;
+  res.concUn = p.unqtd;
+  res.taxa = taxa;
+  res.doseEfetiva = doseEfetiva;
+  res.volAsp = volAsp;
+  res.volDil = volDil;
+  res.volf = p.volf;
+  res.reverso = reverso;
+  res.qtd = p.qtd;
+  res.faixa = faixa;
+  res.fora = fora;
+  res.fam = famDose;
+  res.unidade = p.unidade;
+  res.dose = p.dose;
+  res.peso = p.peso;
+  res.unqtd = p.unqtd;
+  return res;
+}
+
+/* ───────── leitura do formulário ───────── */
+function lerFormulario(){
+  var p = {
+    pop: $('#pop').value,
+    peso: num($('#peso').value),
+    idade: $('#idade').value,
+    indica: $('#indica').value,
+    unidade: $('#unidade').value,
+    dose: num($('#dose').value),
+    fmin: num($('#fmin').value),
+    fusui: num($('#fusui').value),
+    fusus: num($('#fusus').value),
+    fmax: num($('#fmax').value),
+    fabs: num($('#fabs').value),
+    ffonte: $('#ffonte').value,
+    teor: num($('#teor').value),
+    unapres: $('#unapres').value,
+    volamp: num($('#volamp').value),
+    qtd: num($('#qtd').value),
+    unqtd: $('#unqtd').value,
+    volf: num($('#volf').value),
+    diluente: $('#diluente').value,
+    resol: num($('#resol').value)
+  };
+  return p;
+}
+
+/* ───────── validação visual ───────── */
+function marcar(campo, erro, msg){
+  var el = $('#%ID%'.replace('%ID%', campo));
+  var e = $('#%ID%-e'.replace('%ID%', campo));
+  if (!el) return;
+  var ruim = !!msg;
+  el.setAttribute('aria-invalid', ruim ? 'true' : 'false');
+  if (e) {
+    e.classList.toggle('show', ruim);
+    if (ruim) e.textContent = msg;
+  }
+}
+
+function validarVisual(p){
+  var ruimPeso = !isFinite(p.peso) || p.peso <= 0 || p.peso > 300;
+  marcar('peso', ruimPeso, 'Informe 0–300 kg.');
+  var ruimDose = !isFinite(p.dose) || p.dose <= 0;
+  marcar('dose', ruimDose, 'Informe um valor positivo.');
+  return !ruimPeso && !ruimDose;
+}
+
+/* ───────── render ───────── */
+function render(){
+  var p = lerFormulario();
+  validarVisual(p);
+  var r = calcular(p);
+  var alvo = $('#res');
+
+  if (!r.ok) {
+    alvo.innerHTML = '<div class="alert d"><strong>Não calculado.</strong> ' +
+      r.erros.join(' ') + '</div>';
+    return;
+  }
+
+  function linha(k, v, big){
+    return '<div class="row' + (big ? ' big' : '') + '"><span class="k">' +
+      k + '</span><span class="v">' + v + '</span></div>';
+  }
+
+  var html = '';
+  html += linha('Velocidade na bomba', fmt(r.mlhAj, r.desvio === 0 ? 2 : 2) + ' mL/h', true);
+  html += linha('Velocidade exata', fmt(r.mlh, 3) + ' mL/h');
+  if (Math.abs(r.desvio) > 1e-9) {
+    html += linha('Ajuste pela resolução',
+      (r.desvio > 0 ? '+' : '') + fmt(r.desvio, 3) + ' mL/h (' +
+      fmt(r.desvioPct, 1) + '%)');
+  }
+  html += linha('Dose efetiva após arredondamento',
+    fmt(r.doseEfetiva, 4) + ' ' + r.unidade);
+  html += linha('Concentração final',
+    fmt(r.conc, 4) + ' ' + r.concUn + '/mL');
+  html += linha('Quantidade no preparo', fmt(r.qtd, 3) + ' ' + r.unqtd);
+  html += linha('Volume final', fmt(r.volf, 1) + ' mL');
+
+  if (r.volAsp !== null) {
+    html += linha('Volume a aspirar', fmt(r.volAsp, 3) + ' mL');
+    html += linha('Volume de diluente',
+      (r.volDil < 0 ? '⚠ ' : '') + fmt(r.volDil, 2) + ' mL');
+    html += linha('Checagem reversa do volume',
+      fmt(r.reverso, 4) + ' ' + r.unqtd +
+      (Math.abs(r.reverso - r.qtd) < 1e-6 ? ' ✓' : ' ✗ divergente'));
+  } else {
+    html += linha('Volume a aspirar', 'teor ou volume da ampola não informado');
+  }
+
+  /* faixa */
+  var partes = [];
+  [['mín', r.faixa.min], ['usual inf', r.faixa.inf],
+   ['usual sup', r.faixa.sup], ['máx', r.faixa.max],
+   ['máx abs', r.faixa.abs]].forEach(function(x){
+    if (x[1] !== null) partes.push(x[0] + ' ' + fmt(x[1], 2));
+  });
+  if (partes.length) {
+    html += linha('Faixa em mL/h', partes.join(' · '));
+  }
+
+  alvo.innerHTML = html;
+
+  /* avisos */
+  var avisos = '';
+  if (r.fora) {
+    avisos += '<div class="alert d"><strong>Dose ' + r.fora +
+      '.</strong> Confira a prescrição e a fonte antes de programar.</div>';
+  }
+  if (r.volDil !== null && r.volDil < 0) {
+    avisos += '<div class="alert d"><strong>Preparo impossível.</strong> ' +
+      'O volume aspirado excede o volume final — aumente o volume final ou ' +
+      'reduza a quantidade.</div>';
+  }
+  if (r.mlhAj < 0.1) {
+    avisos += '<div class="alert"><strong>Velocidade muito baixa.</strong> ' +
+      'Abaixo de 0,1 mL/h a precisão da bomba cai. Considere diluição mais ' +
+      'fraca (regra menor) ou volume final maior.</div>';
+  }
+  if (r.mlhAj > 99) {
+    avisos += '<div class="alert"><strong>Velocidade alta.</strong> ' +
+      'Acima de 99 mL/h, revise a diluição e o volume a infundir.</div>';
+  }
+  if (!$('#ffonte').value.trim()) {
+    avisos += '<div class="alert"><strong>Fonte da faixa não informada.</strong> ' +
+      'As doses de referência só valem com a fonte declarada. Preencha bula, ' +
+      'protocolo ou diretriz.</div>';
+  }
+  if (Math.abs(r.desvioPct) > 10) {
+    avisos += '<div class="alert"><strong>Arredondamento com desvio de ' +
+      fmt(Math.abs(r.desvioPct), 1) + '%.</strong> A resolução da bomba ' +
+      'altera a dose de forma relevante. Ajuste a diluição.</div>';
+  }
+  if (avisos) alvo.innerHTML += avisos;
+
+  /* tabela parâmetro × velocidade */
+  var linhas = [
+    ['Mínima', p.fmin], ['Usual inferior', p.fusui],
+    ['Usual superior', p.fusus], ['Prescrita', p.dose],
+    ['Máxima', p.fmax], ['Máximo absoluto', p.fabs]
+  ];
+  var tb = $('#dose-tab');
+  if (tb) {
+    tb.innerHTML = linhas.map(function(x){
+      var d = x[1];
+      var v = isFinite(d) ? fmt(d, 4) + ' ' + r.unidade : 'Não estabelecido';
+      var ml = isFinite(d) ? fmt(r.faixa[
+        { 'Mínima':'min','Usual inferior':'inf','Usual superior':'sup',
+          'Prescrita':null,'Máxima':'max','Máximo absoluto':'abs' }[x[0]]
+      ] !== undefined && r.faixa[
+        { 'Mínima':'min','Usual inferior':'inf','Usual superior':'sup',
+          'Prescrita':null,'Máxima':'max','Máximo absoluto':'abs' }[x[0]]
+      ] !== null
+        ? r.faixa[{ 'Mínima':'min','Usual inferior':'inf','Usual superior':'sup',
+          'Prescrita':null,'Máxima':'max','Máximo absoluto':'abs' }[x[0]]]
+        : r.mlh, 2) + ' mL/h'
+        : '—';
+      /* prescrita usa a velocidade real */
+      if (x[0] === 'Prescrita' && isFinite(d)) ml = fmt(r.mlhAj, 2) + ' mL/h';
+      var destaque = (x[0] === 'Prescrita') ? ' style="font-weight:700;color:var(--acc)"' : '';
+      return '<tr' + destaque + '><td>' + x[0] + '</td><td class="num">' + v +
+             '</td><td class="num">' + ml + '</td></tr>';
+    }).join('');
+  }
+
+  window.__ultimo = r;
+}
+
+/* ───────── regras de diluição ───────── */
+function aplicarRegra(R){
+  var peso = num($('#peso').value);
+  if (!isFinite(peso) || peso <= 0) {
+    $('#regra-out').innerHTML =
+      '<div class="alert d"><strong>Informe o peso primeiro.</strong> ' +
+      'A regra é por quilo, então depende dele.</div>';
+    return;
+  }
+  var qtd = arred(R * peso, 4);
+  $('#qtd').value = String(qtd).replace('.', ',');
+  $('#unqtd').value = 'mg';
+  $('#volf').value = '100';
+
+  var mlhPorMcgKgMin = 6 / R;
+  var mcgKgMinPorMlh = R / 6;
+
+  $('#regra-out').innerHTML =
+    '<div class="row"><span class="k">Preparo</span><span class="v">' +
+      fmt(R, 1) + ' mg/kg = ' + fmt(qtd, 3) + ' mg em 100 mL</span></div>' +
+    '<div class="row"><span class="k">Concentração resultante</span>' +
+      '<span class="v">' + fmt((qtd * 1000) / 100, 2) + ' mcg/mL</span></div>' +
+    '<div class="row big"><span class="k">Equivalência</span>' +
+      '<span class="v">1 mL/h = ' + fmt(mcgKgMinPorMlh, 3) +
+      ' mcg/kg/min</span></div>' +
+    '<div class="row"><span class="k">Para dose alvo</span>' +
+      '<span class="v">mL/h = dose × ' + fmt(mlhPorMcgKgMin, 2) + '</span></div>' +
+    '<div class="alert" style="margin-bottom:0"><strong>Preparo preenchido ' +
+      'acima.</strong> Confira o diluente, a estabilidade e a capacidade da ' +
+      'bomba. A quantidade total usa mg/kg — não use ampola de teor diferente ' +
+      'sem recalcular o volume a aspirar.</div>';
+
+  $$('.regra button').forEach(function(b){
+    b.setAttribute('aria-pressed', b.dataset.r === String(R) ? 'true' : 'false');
+  });
+
+  render();
+}
+
+/* ───────── equalizador K ───────── */
+var kCache = null;
+
+function calcK(){
+  var dose = num($('#k-dose').value);
+  var vazao = num($('#k-vazao').value);
+  var peso = num($('#k-peso').value);
+  var alvo = $('#k-out');
+
+  if (!isFinite(dose) || dose <= 0) {
+    alvo.innerHTML = '<div class="alert d"><strong>Dose-alvo ausente.</strong></div>';
+    return;
+  }
+  if (!isFinite(vazao) || vazao <= 0) {
+    alvo.innerHTML = '<div class="alert d"><strong>Vazão-alvo ausente.</strong>' +
+      '</div>';
+    return;
+  }
+
+  var unidade = $('#unidade').value;
+  var regra = REGRAS[unidade];
+  if (regra.porKg && !isFinite(peso)) {
+    alvo.innerHTML = '<div class="alert d"><strong>Peso necessário.</strong> ' +
+      'A unidade escolhida é por quilo.</div>';
+    return;
+  }
+
+  var K = vazao / dose;
+  var taxaCanon = taxaHora(unidade, dose, peso);
+  var concAlvoCanon = taxaCanon / vazao;
+  var unqtd = $('#unqtd').value;
+
+  if (FAMILIA[unqtd] !== regra.fam) {
+    alvo.innerHTML = '<div class="alert d"><strong>Família de unidade ' +
+      'incompatível.</strong> A dose é ' + regra.fam + ' e o preparo está ' +
+      FAMILIA[unqtd] + '.</div>';
+    return;
+  }
+
+  var concAlvo = deCanonica(concAlvoCanon, unqtd);
+
+  /* volume final necessário, mantendo a quantidade total atual */
+  var qtd = num($('#qtd').value);
+  var volfNec = null, dilNec = null;
+  if (isFinite(qtd) && qtd > 0) {
+    volfNec = qtd / concAlvo;
+    var teor = num($('#teor').value);
+    var volamp = num($('#volamp').value);
+    if (isFinite(teor) && teor > 0 && isFinite(volamp) && volamp > 0) {
+      var concApres = teor / volamp;
+      dilNec = volfNec - (qtd / concApres);
+    }
+  }
+
+  kCache = { concAlvo: concAlvo, volfNec: volfNec, unqtd: unqtd };
+
+  var html = '';
+  html += '<div class="row big"><span class="k">Fator K</span>' +
+    '<span class="v">K = ' + fmt(K, 4) + ' mL/h por unidade de dose</span></div>';
+  html += '<div class="row"><span class="k">Concentração-alvo</span>' +
+    '<span class="v">' + fmt(concAlvo, 4) + ' ' + unqtd + '/mL</span></div>';
+  if (volfNec !== null) {
+    html += '<div class="row"><span class="k">Volume final necessário</span>' +
+      '<span class="v">' + fmt(volfNec, 2) + ' mL</span></div>';
+    if (dilNec !== null) {
+      html += '<div class="row"><span class="k">Diluente necessário</span>' +
+        '<span class="v">' + (dilNec < 0 ? '⚠ ' : '') + fmt(dilNec, 2) + ' mL</span></div>';
+    }
+  }
+  html += '<div class="row"><span class="k">K efetivo (vazão ÷ dose)</span>' +
+    '<span class="v">' + fmt(K, 4) + '</span></div>';
+  alvo.innerHTML = html;
+
+  if (dilNec !== null && dilNec < 0) {
+    alvo.innerHTML += '<div class="alert d"><strong>Volume final insuficiente.' +
+      '</strong> O aspirado ocupa mais que o volume calculado.</div>';
+  }
+
+  $('#btn-aplicar-k').disabled = (volfNec === null);
+}
+
+/* ───────── catálogo ───────── */
+var CATALOGO = [
+  {n:'Adrenalina (epinefrina)', c:'Vasopressor', a:'1 mg/mL — ampola 1 mL (1 mg)', t:1, u:'mg', v:1},
+  {n:'Noradrenalina', c:'Vasopressor', a:'1 mg/mL — ampola 4 mL (4 mg)', t:4, u:'mg', v:4},
+  {n:'Dopamina', c:'Vasopressor', a:'5 mg/mL — ampola 10 mL (50 mg)', t:50, u:'mg', v:10},
+  {n:'Dobutamina', c:'Inotrópico', a:'12,5 mg/mL — ampola 20 mL (250 mg)', t:250, u:'mg', v:20},
+  {n:'Milrinona', c:'Inotrópico', a:'1 mg/mL — ampola 20 mL (20 mg)', t:20, u:'mg', v:20},
+  {n:'Vasopressina', c:'Vasopressor', a:'20 U/mL — ampola 1 mL (20 U)', t:20, u:'u', v:1},
+  {n:'Nitroglicerina', c:'Vasodilatador', a:'5 mg/mL — ampola 10 mL (50 mg)', t:50, u:'mg', v:10},
+  {n:'Nitroprussiato de sódio', c:'Vasodilatador', a:'25 mg/mL — ampola 2 mL (50 mg)', t:50, u:'mg', v:2},
+  {n:'Amiodarona', c:'Antiarrítmico', a:'50 mg/mL — ampola 3 mL (150 mg)', t:150, u:'mg', v:3},
+  {n:'Lidocaína', c:'Antiarrítmico', a:'20 mg/mL — ampola 20 mL (400 mg, 2%)', t:400, u:'mg', v:20},
+  {n:'Midazolam', c:'Sedativo e analgésico', a:'5 mg/mL — ampola 3 mL (15 mg)', t:15, u:'mg', v:3},
+  {n:'Fentanila', c:'Sedativo e analgésico', a:'50 mcg/mL — ampola 2 mL (100 mcg)', t:100, u:'mcg', v:2},
+  {n:'Dexmedetomidina (Precedex)', c:'Sedativo e analgésico', a:'100 mcg/mL — frasco 2 mL (200 mcg)', t:200, u:'mcg', v:2},
+  {n:'Naloxona', c:'Antídoto', a:'0,4 mg/mL — ampola 1 mL (0,4 mg)', t:0.4, u:'mg', v:1},
+  {n:'Insulina regular', c:'Antídoto', a:'100 U/mL — frasco 10 mL (1.000 U)', t:1000, u:'u', v:10}
+];
+
+function renderCatalogo(){
+  var q = ($('#busca').value || '').toLowerCase();
+  var cl = $('#classe').value;
+  var corpo = $('#cat-body');
+  var itens = CATALOGO.filter(function(x){
+    var okQ = !q || x.n.toLowerCase().indexOf(q) >= 0;
+    var okC = !cl || x.c === cl;
+    return okQ && okC;
+  });
+  if (!itens.length) {
+    corpo.innerHTML = '<tr><td colspan="4" style="color:var(--dim)">' +
+      'Nenhum item. O catálogo é uma referência parcial — digite o preparo ' +
+      'manualmente.</td></tr>';
+    return;
+  }
+  corpo.innerHTML = itens.map(function(x, i){
+    return '<tr><td>' + x.n + '</td><td>' + x.c + '</td><td>' + x.a + '</td>' +
+      '<td><button class="btn gh" style="padding:4px 10px;font-size:11.5px" ' +
+      'data-cat="' + CATALOGO.indexOf(x) + '" type="button">usar</button></td></tr>';
+  }).join('');
+}
+
+function usarCatalogo(i){
+  var x = CATALOGO[i];
+  if (!x) return;
+  $('#teor').value = String(x.t).replace('.', ',');
+  $('#unapres').value = x.u;
+  $('#volamp').value = String(x.v).replace('.', ',');
+  $('#catalogo').scrollIntoView({behavior:'smooth'});
+  render();
+}
+
+/* ───────── autoteste ───────── */
+function autoteste(){
+  var res = [], ok = 0, tot = 0;
+  function t(nome, cond, obtido){
+    tot++;
+    if (cond) { ok++; res.push('<div class="ps">✓ ' + nome + '</div>'); }
+    else res.push('<div class="fl">✗ ' + nome + ' — obtido: ' + obtido + '</div>');
+  }
+
+  function P(o){
+    return Object.assign({
+      pop:'ped', peso:10, unidade:'mcg_kg_min', dose:0.1,
+      teor:NaN, unapres:'mg', volamp:NaN, qtd:NaN, unqtd:'mg',
+      volf:100, resol:0.1,
+      fmin:NaN, fusui:NaN, fusus:NaN, fmax:NaN, fabs:NaN
+    }, o || {});
+  }
+
+  /* 1 */
+  t('num() aceita vírgula', num('0,5') === 0.5, num('0,5'));
+  /* 2 */
+  t('num() rejeita texto', isNaN(num('abc')), num('abc'));
+  /* 3 */
+  t('arred sem erro binário', arred(1.005, 2) === 1.01, arred(1.005, 2));
+
+  /* 4 — regra 6: 1 mL/h = 1 mcg/kg/min */
+  var r1 = calcular(P({peso:10, dose:0.1, qtd:60, volf:100}));
+  t('R6: 60 mg em 100 mL, 0,1 mcg/kg/min = 0,1 mL/h',
+    r1.ok && Math.abs(r1.mlh - 0.1) < 1e-9, r1.mlh);
+
+  /* 5 — dose = mL/h quando R=6 */
+  var r2 = calcular(P({peso:25, dose:1, qtd:150, volf:100}));
+  t('R6 independe do peso: 1 mcg/kg/min = 1 mL/h',
+    r2.ok && Math.abs(r2.mlh - 1) < 1e-9, r2.mlh);
+
+  /* 6 — R=3 dobra a velocidade */
+  var r3 = calcular(P({peso:10, dose:0.1, qtd:30, volf:100}));
+  t('R3: mesma dose dá o dobro de mL/h',
+    r3.ok && Math.abs(r3.mlh - 0.2) < 1e-9, r3.mlh);
+
+  /* 7 — R=0,6 dá 10x */
+  var r4 = calcular(P({peso:10, dose:0.1, qtd:6, volf:100}));
+  t('R0,6: mesma dose dá 10× mL/h',
+    r4.ok && Math.abs(r4.mlh - 1) < 1e-9, r4.mlh);
+
+  /* 8 — R=0,3 dá 20x */
+  var r5 = calcular(P({peso:10, dose:0.1, qtd:3, volf:100}));
+  t('R0,3: mesma dose dá 20× mL/h',
+    r5.ok && Math.abs(r5.mlh - 2) < 1e-9, r5.mlh);
+
+  /* 9 — R=1,5 dá 4x */
+  var r6 = calcular(P({peso:10, dose:0.1, qtd:15, volf:100}));
+  t('R1,5: mesma dose dá 4× mL/h',
+    r6.ok && Math.abs(r6.mlh - 0.4) < 1e-9, r6.mlh);
+
+  /* 10 — concentração final */
+  var r7 = calcular(P({qtd:60, volf:100}));
+  t('Concentração 60 mg/100 mL = 0,6 mg/mL',
+    r7.ok && Math.abs(r7.conc - 0.6) < 1e-9, r7.conc);
+
+  /* 11 — peso ausente bloqueia */
+  t('Sem peso não calcula',
+    !calcular(P({peso:NaN})).ok, calcular(P({peso:NaN})).ok);
+
+  /* 12 — dose ausente bloqueia */
+  t('Sem dose não calcula',
+    !calcular(P({dose:NaN})).ok, calcular(P({dose:NaN})).ok);
+
+  /* 13 — volume final ausente bloqueia */
+  t('Sem volume final não calcula',
+    !calcular(P({volf:NaN})).ok, calcular(P({volf:NaN})).ok);
+
+  /* 14 — família incompatível bloqueia */
+  var inc = calcular(P({unidade:'u_kg_min', qtd:60, unqtd:'mg'}));
+  t('U/kg/min com preparo em mg é recusado', !inc.ok, inc.ok);
+
+  /* 15 — volume a aspirar */
+  var r8 = calcular(P({qtd:6, volf:100, teor:1, volamp:1}));
+  t('6 mg a partir de 1 mg/mL = 6 mL aspirados',
+    r8.ok && Math.abs(r8.volAsp - 6) < 1e-9, r8.volAsp);
+
+  /* 16 — volume de diluente */
+  t('Diluente = volume final − aspirado',
+    r8.ok && Math.abs(r8.volDil - 94) < 1e-9, r8.volDil);
+
+  /* 17 — checagem reversa do volume */
+  t('Reverso do volume devolve a quantidade',
+    r8.ok && Math.abs(r8.reverso - 6) < 1e-9, r8.reverso);
+
+  /* 18 — ampola 10 mL a 5 mg/mL = 50 mg totais: 6 mg = 1,2 mL */
+  var r9 = calcular(P({qtd:6, volf:100, teor:50, volamp:10}));
+  t('Ampola 50 mg/10 mL (5 mg/mL): 6 mg = 1,2 mL',
+    r9.ok && Math.abs(r9.volAsp - 1.2) < 1e-9, r9.volAsp);
+
+  /* 19 — arredondamento pela resolução 0,1 */
+  var r10 = calcular(P({peso:10, dose:0.13, qtd:60, volf:100, resol:0.1}));
+  t('Resolução 0,1 arredonda 0,13 para 0,1',
+    r10.ok && Math.abs(r10.mlhAj - 0.1) < 1e-9, r10.mlhAj);
+
+  /* 20 — resolução 0,01 preserva */
+  var r11 = calcular(P({peso:10, dose:0.13, qtd:60, volf:100, resol:0.01}));
+  t('Resolução 0,01 mantém 0,13',
+    r11.ok && Math.abs(r11.mlhAj - 0.13) < 1e-9, r11.mlhAj);
+
+  /* 21 — dose efetiva após arredondamento */
+  t('Dose efetiva reflete o arredondamento',
+    r10.ok && Math.abs(r10.doseEfetiva - 0.1) < 1e-9, r10.doseEfetiva);
+
+  /* 22 — sinaliza acima do máximo */
+  var r12 = calcular(P({dose:0.5, qtd:60, volf:100, fmax:0.3}));
+  t('Dose acima do máximo é sinalizada',
+    r12.ok && !!r12.fora, r12.fora);
+
+  /* 23 — faixa em mL/h */
+  t('Faixa convertida para mL/h',
+    r12.ok && r12.faixa.max !== null && Math.abs(r12.faixa.max - 0.3) < 1e-9,
+    r12.faixa.max);
+
+  /* 24 — mcg/kg/h dobra o mL/h de mcg/kg/min */
+  var a = calcular(P({dose:0.1, qtd:60, volf:100, unidade:'mcg_kg_min'}));
+  var b = calcular(P({dose:0.1, qtd:60, volf:100, unidade:'mcg_kg_h'}));
+  t('mcg/kg/h = 1/60 do mL/h de mcg/kg/min',
+    a.ok && b.ok && Math.abs(b.mlh - a.mlh / 60) < 1e-9, b.mlh);
+
+  var alvo = $('#autoteste');
+  alvo.innerHTML = '<div class="out test">' + res.join('') + '</div>' +
+    '<p style="margin:12px 0 0;font-size:13px"><strong style="color:' +
+    (ok === tot ? 'var(--ok)' : 'var(--err)') + '">' + ok + '/' + tot +
+    ' verificações concluídas</strong></p>';
+
+  return { ok: ok, total: tot };
+}
+
+/* ───────── copiar ───────── */
+function copiar(){
+  var r = window.__ultimo;
+  if (!r || !r.ok) {
+    $('#copiado').textContent = 'Nada para copiar.';
+    return;
+  }
+  var t = [];
+  t.push('INFUSÃO CONTÍNUA — ' + new Date().toLocaleString('pt-BR'));
+  t.push('Peso: ' + fmt(r.peso, 2) + ' kg');
+  t.push('Dose: ' + fmt(r.dose, 4) + ' ' + r.unidade);
+  t.push('Preparo: ' + fmt(r.qtd, 3) + ' ' + r.unqtd + ' em ' +
+    fmt(r.volf, 1) + ' mL');
+  t.push('Concentração: ' + fmt(r.conc, 4) + ' ' + r.concUn + '/mL');
+  if (r.volAsp !== null) {
+    t.push('Aspirar: ' + fmt(r.volAsp, 3) + ' mL');
+    t.push('Diluente: ' + fmt(r.volDil, 2) + ' mL');
+  }
+  t.push('VELOCIDADE: ' + fmt(r.mlhAj, 2) + ' mL/h');
+  t.push('Dose efetiva: ' + fmt(r.doseEfetiva, 4) + ' ' + r.unidade);
+  if (r.fora) t.push('ATENÇÃO: dose ' + r.fora);
+
+  var texto = t.join('\n');
+  var area = document.createElement('textarea');
+  area.value = texto;
+  area.style.position = 'fixed';
+  area.style.opacity = '0';
+  document.body.appendChild(area);
+  area.select();
+  var deu = false;
+  try { deu = document.execCommand('copy'); } catch(e){}
+  document.body.removeChild(area);
+  $('#copiado').textContent = deu ?
+    'Resultado copiado.' : 'Não foi possível copiar — selecione manualmente.';
+}
+
+/* ───────── navegação ───────── */
+function initNav(){
+  var links = $$('.side nav a');
+  if (!links.length) return;
+  var secoes = links.map(function(a){
+    return document.getElementById(a.getAttribute('href').slice(1));
+  }).filter(Boolean);
+  function marcar(){
+    var y = window.scrollY + 120, atual = secoes[0];
+    secoes.forEach(function(s){ if (s.offsetTop <= y) atual = s; });
+    links.forEach(function(a){
+      a.classList.toggle('on', a.getAttribute('href') === '#' + atual.id);
+    });
+  }
+  window.addEventListener('scroll', marcar, { passive:true });
+  marcar();
+}
+
+/* ───────── init ───────── */
+function init(){
+  var t = null;
+  ['#peso','#dose','#qtd','#volf','#teor','#volamp'].forEach(function(sel){
+    var el = $(sel);
+    if (!el) return;
+    el.addEventListener('input', function(){
+      clearTimeout(t);
+      t = setTimeout(render, 200);
+    });
+  });
+
+  ['#unidade','#unqtd','#unapres','#resol'].forEach(function(sel){
+    var el = $(sel);
+    if (el) el.addEventListener('change', render);
+  });
+
+  var bc = $('#btn-calcular');
+  if (bc) bc.addEventListener('click', render);
+  var bl = $('#btn-limpar');
+  if (bl) bl.addEventListener('click', function(){
+    ['#peso','#idade','#indica','#dose','#fmin','#fusui','#fusus','#fmax',
+     '#fabs','#ffonte','#teor','#volamp','#qtd','#volf','#diluente',
+     '#k-dose','#k-vazao','#k-peso'].forEach(function(s){
+      var e = $(s); if (e) e.value = '';
+    });
+    $('#res').innerHTML = '<p class="help" style="margin:0">Informe peso, ' +
+      'dose e preparo.</p>';
+    $('#k-out').innerHTML = '<p class="help" style="margin:0">Informe ' +
+      'dose-alvo e vazão-alvo.</p>';
+    $('#regra-out').innerHTML = '<p class="help" style="margin:0">Selecione ' +
+      'uma regra para preencher o preparo.</p>';
+    $$('.regra button').forEach(function(b){ b.setAttribute('aria-pressed','false'); });
+    $('#copiado').textContent = '';
+    window.__ultimo = null;
+    render();
+  });
+
+  $$('.regra button').forEach(function(b){
+    b.addEventListener('click', function(){ aplicarRegra(parseFloat(b.dataset.r)); });
+  });
+
+  var bk = $('#btn-k');
+  if (bk) bk.addEventListener('click', calcK);
+
+  var bak = $('#btn-aplicar-k');
+  if (bak) bak.addEventListener('click', function(){
+    if (!kCache || kCache.volfNec === null) return;
+    $('#volf').value = String(arred(kCache.volfNec, 2)).replace('.', ',');
+    render();
+    $('#calc').scrollIntoView({behavior:'smooth'});
+  });
+
+  var cat = $('#cat-body');
+  if (cat) cat.addEventListener('click', function(e){
+    var b = e.target.closest('[data-cat]');
+    if (b) usarCatalogo(parseInt(b.dataset.cat, 10));
+  });
+
+  var bu = $('#busca');
+  if (bu) bu.addEventListener('input', renderCatalogo);
+  var se = $('#classe');
+  if (se) se.addEventListener('change', renderCatalogo);
+
+  var bt = $('#btn-testar');
+  if (bt) bt.addEventListener('click', autoteste);
+
+  var bco = $('#btn-copiar');
+  if (bco) bco.addEventListener('click', copiar);
+  var bi = $('#btn-imprimir');
+  if (bi) bi.addEventListener('click', function(){ window.print(); });
+
+  renderCatalogo();
+  render();
+  initNav();
+
+  window.BIC = { calcular: calcular, autoteste: autoteste, num: num,
+                 taxaHora: taxaHora, REGRAS: REGRAS };
+}
+
+if (document.readyState === 'loading')
+  document.addEventListener('DOMContentLoaded', init);
+else init();
+
+})();
+</script>
+</body>
+</html>
